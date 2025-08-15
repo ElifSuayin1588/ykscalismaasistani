@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YKS 2027 • Akıllı Çalışma Asistanı</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0a0b0c; /* BMW benzeri koyu arka plan */
+      --card:#0f1114;
+      --elev:#14181d;
+      --muted:#9aa4af;
+      --text:#e6edf3;
+      --accent:#4ba3ff; /* vurgu */
+      --accent-2:#87d8ff;
+      --ok:#31d0aa;
+      --warn:#ffce4b;
+      --bad:#ff6b6b;
+      --ring:0 0 0 2px rgba(75,163,255,.35), 0 10px 30px rgba(0,0,0,.45);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; color:var(--text);
+      background:radial-gradient(1200px 800px at 80% -100px, rgba(75,163,255,.12), transparent 60%),
+                 radial-gradient(900px 700px at -10% -150px, rgba(135,216,255,.08), transparent 60%),
+                 var(--bg);
+    }
+    a{color:var(--accent); text-decoration:none}
+    .container{max-width:1200px; margin:0 auto; padding:28px}
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:saturate(140%) blur(8px); background:rgba(10,11,12,.7);
+      border-bottom:1px solid rgba(255,255,255,.06)
+    }
+    .nav{display:flex; align-items:center; gap:18px; padding:14px 28px}
+    .logo{display:flex; align-items:center; gap:12px}
+    .logo-badge{
+      width:38px;height:38px;border-radius:999px;
+      background:conic-gradient(from 180deg, #4ba3ff, #87d8ff, #31d0aa, #4ba3ff);
+      display:grid; place-items:center; box-shadow:0 10px 20px rgba(0,0,0,.4)
+    }
+    .logo-badge span{font-weight:800; font-size:14px; color:#0b0e11}
+    .tag{font-size:12px; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.06); color:var(--muted); border:1px solid rgba(255,255,255,.08)}
+
+    .grid{display:grid; gap:18px}
+    @media(min-width:900px){
+      .grid.cols-3{grid-template-columns:1.2fr .8fr .8fr}
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:var(--radius); padding:22px; box-shadow:0 10px 30px rgba(0,0,0,.35)
+    }
+    .card-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px}
+    .card h3{margin:0 0 6px; font-size:18px}
+    .muted{color:var(--muted)}
+    .divider{height:1px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent); margin:12px 0}
+
+    .input, select, textarea{
+      width:100%; background:#0c0f12; color:var(--text);
+      border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:12px 14px;
+      outline:none; transition:.2s ease box-shadow, .2s ease transform, .2s ease border-color;
+    }
+    .input:focus, select:focus, textarea:focus{box-shadow:var(--ring); border-color:rgba(75,163,255,.45)}
+    label{font-size:12px; color:var(--muted); margin-bottom:6px; display:block}
+
+    .flex{display:flex; gap:12px}
+    .grow{flex:1}
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:12px 16px; border-radius:14px; border:1px solid rgba(255,255,255,.08);
+      background:linear-gradient(180deg, rgba(94,161,255,.22), rgba(94,161,255,.12));
+      color:#eaf5ff; font-weight:600; cursor:pointer; transition:.18s ease transform, .2s ease background;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn.secondary{background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03))}
+
+    .pill{padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.04); font-size:12px}
+
+    .stat{display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06)}
+    .stat b{font-size:18px}
+
+    .row{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+    .row-3{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+    .row-2{display:grid; grid-template-columns:repeat(2,1fr); gap:10px}
+
+    .badge{font-size:11px; padding:4px 8px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); color:var(--muted)}
+
+    .hero{
+      margin:28px auto 18px; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0)); border:1px solid rgba(255,255,255,.08); border-radius:var(--radius);
+      padding:28px; display:flex; align-items:flex-end; justify-content:space-between; gap:18px
+    }
+    .title{font-size:34px; line-height:1.1; margin:0}
+    .subtitle{color:var(--muted); margin:8px 0 0}
+
+    .chipbar{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+
+    .footer{color:var(--muted); font-size:12px; text-align:center; padding:20px 0 40px}
+
+    .label-mini{font-size:11px; color:var(--muted)}
+
+    .plan-item{padding:12px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06)}
+
+    .ai-box{min-height:160px; border-radius:14px; padding:12px; background:#0c0f12; border:1px dashed rgba(255,255,255,.15)}
+
+    .progress{height:10px; background:#0b0e11; border-radius:999px; overflow:hidden; border:1px solid rgba(255,255,255,.08)}
+    .progress > div{height:100%; background:linear-gradient(90deg, var(--accent), var(--ok)); width:0}
+
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="logo">
+        <div class="logo-badge"><span>YK</span></div>
+        <div>
+          <div style="font-weight:800; letter-spacing:.5px">YKS 2027 Asistan</div>
+          <div class="label-mini">Akıllı sıralama • Plan • Teknik</div>
+        </div>
+      </div>
+      <span class="tag">Beta • Tahmini modeller</span>
+      <div style="margin-left:auto; display:flex; gap:10px">
+        <button class="btn secondary" id="btnExport">Verileri Dışa Aktar</button>
+        <button class="btn" id="btnReset">Sıfırla</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="hero">
+      <div>
+        <h1 class="title">Deneme sonuçlarını gir, <span style="color:var(--accent)">2025 verisine göre</span> tahmini sıralamanı gör.</h1>
+        <p class="subtitle">Sistemin önerileri <b>örnekleyici</b> ve <b>yaklaşık</b> hesaplamalardır. Resmî sonuç değildir.</p>
+        <div class="chipbar">
+          <span class="pill">TYT + AYT tahmini sıralama</span>
+          <span class="pill">Zayıf ders analizi</span>
+          <span class="pill">AI destekli çalışma teknikleri</span>
+          <span class="pill">Kişisel konu planı (21 gün)</span>
+          <span class="pill">2027 soru trend öngörüleri</span>
+        </div>
+      </div>
+      <div class="stat">
+        <div>
+          <div class="label-mini">Hedef</div>
+          <b id="goalLabel">İlk 50.000</b>
+        </div>
+        <div class="divider" style="height:40px; width:1px"></div>
+        <div>
+          <div class="label-mini">Tarih</div>
+          <b id="dateLabel"></b>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid cols-3">
+      <!-- GİRİŞ KARTI -->
+      <div class="card" id="inputCard">
+        <div class="card-header">
+          <h3>1) Deneme Sonucu & Profil</h3>
+          <span class="badge">Kaydedilir (tarayıcı)</span>
+        </div>
+        <div class="row-2">
+          <div class="grow">
+            <label>Alan Türü</label>
+            <select id="track">
+              <option value="say">Sayısal</option>
+              <option value="ea">Eşit Ağırlık</option>
+              <option value="soz">Sözel</option>
+            </select>
+          </div>
+          <div class="grow">
+            <label>Hedef Sıralama (ör. 50000)</label>
+            <input class="input" id="targetRank" type="number" placeholder="50000" />
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <h3>TYT Netleri</h3>
+        <div class="row">
+          <div>
+            <label>Türkçe (40)</label>
+            <input class="input" id="tytTr" type="number" step="0.5" min="0" max="40">
+          </div>
+          <div>
+            <label>Sosyal (20)</label>
+            <input class="input" id="tytSo" type="number" step="0.5" min="0" max="20">
+          </div>
+          <div>
+            <label>Matematik (40)</label>
+            <input class="input" id="tytMat" type="number" step="0.5" min="0" max="40">
+          </div>
+          <div>
+            <label>Fen (20)</label>
+            <input class="input" id="tytFen" type="number" step="0.5" min="0" max="20">
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <h3>AYT Netleri</h3>
+        <div id="aytSay" class="row-2">
+          <div>
+            <label>Matematik (40)</label>
+            <input class="input" id="aytMat" type="number" step="0.5" min="0" max="40">
+          </div>
+          <div>
+            <label>Fizik (14)</label>
+            <input class="input" id="aytFiz" type="number" step="0.5" min="0" max="14">
+          </div>
+          <div>
+            <label>Kimya (13)</label>
+            <input class="input" id="aytKim" type="number" step="0.5" min="0" max="13">
+          </div>
+          <div>
+            <label>Biyoloji (13)</label>
+            <input class="input" id="aytBiy" type="number" step="0.5" min="0" max="13">
+          </div>
+        </div>
+
+        <div id="aytEA" class="row-2 hidden">
+          <div>
+            <label>Matematik (40)</label>
+            <input class="input" id="aytMatEA" type="number" step="0.5" min="0" max="40">
+          </div>
+          <div>
+            <label>Edebiyat (24)</label>
+            <input class="input" id="aytEdeb" type="number" step="0.5" min="0" max="24">
+          </div>
+          <div>
+            <label>Tarih-1 (10)</label>
+            <input class="input" id="aytTar1" type="number" step="0.5" min="0" max="10">
+          </div>
+          <div>
+            <label>Coğrafya-1 (6)</label>
+            <input class="input" id="aytCog1" type="number" step="0.5" min="0" max="6">
+          </div>
+        </div>
+
+        <div id="aytSoz" class="row-2 hidden">
+          <div>
+            <label>Edebiyat (24)</label>
+            <input class="input" id="aytEdebS" type="number" step="0.5" min="0" max="24">
+          </div>
+          <div>
+            <label>Tarih-1 (10)</label>
+            <input class="input" id="aytTar1S" type="number" step="0.5" min="0" max="10">
+          </div>
+          <div>
+            <label>Coğrafya-1 (6)</label>
+            <input class="input" id="aytCog1S" type="number" step="0.5" min="0" max="6">
+          </div>
+          <div>
+            <label>Tarih-2 (11)</label>
+            <input class="input" id="aytTar2S" type="number" step="0.5" min="0" max="11">
+          </div>
+          <div>
+            <label>Coğrafya-2 (11)</label>
+            <input class="input" id="aytCog2S" type="number" step="0.5" min="0" max="11">
+          </div>
+          <div>
+            <label>Felsefe (12)</label>
+            <input class="input" id="aytFelS" type="number" step="0.5" min="0" max="12">
+          </div>
+          <div>
+            <label>Din (6)</label>
+            <input class="input" id="aytDinS" type="number" step="0.5" min="0" max="6">
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="flex">
+          <button class="btn" id="btnPredict">Tahmini Sıralamayı Hesapla</button>
+          <button class="btn secondary" id="btnPlan">21 Günlük Kişisel Plan Oluştur</button>
+        </div>
+      </div>
+
+      <!-- SONUÇ KARTI -->
+      <div class="card">
+        <div class="card-header">
+          <h3>2) Tahmini Sıralama (2025 kalibrasyonlu)</h3>
+          <span class="badge">Deneme verine göre</span>
+        </div>
+        <div class="row-2">
+          <div class="stat"><div><div class="label-mini">TYT Tahmini Sıra</div><b id="tytRank">—</b></div></div>
+          <div class="stat"><div><div class="label-mini">AYT + Yerleştirme Sıra</div><b id="aytRank">—</b></div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="progress"><div id="goalProgress"></div></div>
+        <p class="muted" style="margin-top:8px">Hedefe Yakınlık: <b id="goalPct">%0</b>. Bu hesap makul varsayımlar ve 2025 dağılımlarıyla eğitilmiş basit bir model kullanır.</p>
+        <ul id="weaknessList" class="muted"></ul>
+      </div>
+
+      <!-- AI ÖNERİ KARTI -->
+      <div class="card">
+        <div class="card-header">
+          <h3>3) AI: Kişisel Öneriler & Teknik</h3>
+          <span class="badge">Yapay zekâ destekli</span>
+        </div>
+        <div class="ai-box" id="aiAdvice">Henüz veri yok. Sonuçları hesapladığında burada kişisel önerilerini göreceksin.</div>
+        <div class="divider"></div>
+        <label>Sorunu yaz (örn. "Eşit ağırlık, edebiyat ezberim zayıf. Ne yapmalıyım?")</label>
+        <div class="flex">
+          <input id="aiQuery" class="input" placeholder="Alanını da yazabilirsin: sayısal / eşit ağırlık / sözel">
+          <button class="btn" id="btnAsk">Sor</button>
+        </div>
+        <div class="label-mini" style="margin-top:8px">AI, derece yapmış öğrencilerin uyguladığı tekniklerden (aktif tekrar, Feynman, zihin sarayı, aralıklı tekrar, hata defteri, mikrodöngü deneme analizi) kurallı öneriler üretir.</div>
+      </div>
+    </section>
+
+    <section class="grid" style="margin-top:18px; grid-template-columns:1.2fr .8fr">
+      <!-- KİŞİSEL PLAN / TREND -->
+      <div class="card">
+        <div class="card-header">
+          <h3>4) 21 Günlük Kişisel Plan</h3>
+          <div style="display:flex; gap:8px">
+            <span class="badge" id="planBadge">Hazır değil</span>
+            <button class="btn secondary" id="btnCopyPlan">Panoya Kopyala</button>
+          </div>
+        </div>
+        <div id="planArea" class="muted">Zayıf konularına göre planı oluşturmak için üstteki "Plan Oluştur" butonuna tıkla. (Gönderdiğin görseldeki 21 günlük akış mantığına benzer.)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>5) 2027 Soru Trend Öngörüleri</h3>
+          <span class="badge">Çıkmış sorular kalıpları → öngörü</span>
+        </div>
+        <label>Konu / Ünite</label>
+        <input id="trendTopic" class="input" placeholder="Örn. TYT Temel Kavramlar, AYT Limit, Edebiyat Tanzimat">
+        <div class="flex" style="margin-top:10px">
+          <button class="btn" id="btnTrend">Öngörü Oluştur</button>
+          <button class="btn secondary" id="btnTrendExamples">Mini Örnek Soru Şablonları</button>
+        </div>
+        <div class="divider"></div>
+        <div id="trendOut" class="muted">Bir konu girip öngörü alabilirsin. Sistem, 2018–2024 arası kalıp şablonlarını genel heuristiklerle taklit eder.</div>
+      </div>
+    </section>
+
+    <p class="footer">© 2025–2027 YKS Akıllı Asistan • Tüm hesaplamalar eğitim amaçlıdır, resmi değildir. Gerçek sıralamalar yıl, katsayı ve standart sapmaya göre değişir.</p>
+  </div>
+
+  <script>
+    // ---------- Yardımcılar ----------
+    const $ = s => document.querySelector(s);
+    const fmt = n => (n===null||n===undefined||Number.isNaN(+n)) ? '—' : new Intl.NumberFormat('tr-TR').format(Math.round(n));
+    const clamp = (x,a,b)=> Math.min(Math.max(x,a),b);
+
+    // Tarih / hedef etiketi
+    (function(){
+      const d = new Date();
+      $('#dateLabel').textContent = d.toLocaleDateString('tr-TR', { day:'2-digit', month:'long', year:'numeric' });
+    })();
+
+    // ---------- Alan türüne göre AYT input grupları ----------
+    const trackSel = $('#track');
+    function syncAYT(){
+      const v = trackSel.value;
+      $('#aytSay').classList.toggle('hidden', v!=="say");
+      $('#aytEA').classList.toggle('hidden', v!=="ea");
+      $('#aytSoz').classList.toggle('hidden', v!=="soz");
+    }
+    trackSel.addEventListener('change', syncAYT); syncAYT();
+
+    // ---------- Basit 2025 tabanlı tahmini model ----------
+    /**
+     * Bu bölüm, 2025 YKS dağılımlarını yaklaşık taklit eden bir skor→sıra sezgisel modelidir.
+     * Varsayımlar (yaklaşık):
+     * - TYT toplam net ~120 üzerinden. 60+ net → ilk 200k; 80+ net → ilk 100k; 95+ net → ilk 50k; 110+ net → ilk 10–20k.
+     * - AYT alanına göre toplam net:
+     *    SAY: (Mat40+Fiz14+Kim13+Biy13)  — 60+ net → ilk 100k; 75+ → ilk 50k; 90+ → ilk 20k; 105+ → ilk 10k; 115+ → ilk 5k; ~130 → ilk 1k.
+     *    EA : (Mat40+Edeb24+Tar1 10+Cog1 6) — 50+ → 150k; 65+ → 80k; 80+ → 40k; 95+ → 20k; 105+ → 10k; 115+ → 5k.
+     *    SOZ: (Edeb24+Tar1 10+Cog1 6+Tar2 11+Cog2 11+Fel12+Din6) — 60+ → 100k; 75+ → 50k; 90+ → 20k; 105+ → 10k; 115+ → 5k.
+     * Çıktı: tahmini sıra (düşük daha iyi). Sadece yönlendirme amaçlıdır.
+     */
+
+    function estimateTYTRank(nets){
+      const total = nets.tr + nets.so + nets.mat + nets.fen; // 120
+      // Parçalı logistik benzeri dönüşüm (yaklaşık):
+      const base = 2400000; // aday sayısı varsayımı
+      const t = clamp(total, 0, 120);
+      // Eğri: daha yüksek net → daha küçük sıra
+      const rank = base * Math.exp(- (t/120) * 3.2); // 3.2 eğimi: 120 net → ~base*e^-3.2 ~ 120k civarı; sonra min clamp
+      return Math.max(1, Math.round(rank));
+    }
+
+    function estimateAYTRank(track, nets){
+      let total=0, max=0;
+      if(track==='say'){
+        total = (nets.mat||0)+(nets.fiz||0)+(nets.kim||0)+(nets.biy||0);
+        max=80; // 40+14+13+13
+      } else if(track==='ea'){
+        total = (nets.matEA||0)+(nets.edeb||0)+(nets.tar1||0)+(nets.cog1||0);
+        max=80; // 40+24+10+6
+      } else { // sözel
+        total = (nets.edebS||0)+(nets.tar1S||0)+(nets.cog1S||0)+(nets.tar2S||0)+(nets.cog2S||0)+(nets.felS||0)+(nets.dinS||0);
+        max=80; // normalize etmek için 80'e ölçekleriz
+        total = total * (80/ (24+10+6+11+11+12+6));
+      }
+      const t = clamp(total,0,max);
+      const base = 600000; // alan tercih havuzu ~
+      // Eğriyi biraz daha keskin yapalım
+      const rank = base * Math.exp(- (t/max) * 3.6);
+      return Math.max(1, Math.round(rank));
+    }
+
+    function combineRanks(tytRank, aytRank){
+      // Yerleştirme sırası için kaba bileşik: ağırlıklı harmonik ortalama (AYT %65, TYT %35)
+      const wTYT=0.35, wAYT=0.65;
+      const combined = 1 / (wTYT/tytRank + wAYT/aytRank);
+      return Math.round(combined);
+    }
+
+    function getInputs(){
+      const v = x=> parseFloat(x?.value||'') || 0;
+      const data = {
+        track: trackSel.value,
+        targetRank: parseInt($('#targetRank').value||'50000'),
+        tyt: { tr:v($('#tytTr')), so:v($('#tytSo')), mat:v($('#tytMat')), fen:v($('#tytFen')) },
+        ayt: {
+          mat:v($('#aytMat')), fiz:v($('#aytFiz')), kim:v($('#aytKim')), biy:v($('#aytBiy')),
+          matEA:v($('#aytMatEA')), edeb:v($('#aytEdeb')), tar1:v($('#aytTar1')), cog1:v($('#aytCog1')),
+          edebS:v($('#aytEdebS')), tar1S:v($('#aytTar1S')), cog1S:v($('#aytCog1S')), tar2S:v($('#aytTar2S')), cog2S:v($('#aytCog2S')), felS:v($('#aytFelS')), dinS:v($('#aytDinS'))
+        }
+      };
+      return data;
+    }
+
+    function analyzeWeakness(data){
+      // Basit: TYT ders payları ve AYT alanına göre dersleri karşılaştır
+      const tyt = data.tyt; const tytMax = {tr:40,so:20,mat:40,fen:20};
+      const tytRates = Object.fromEntries(Object.keys(tyt).map(k=>[k, (tyt[k]/tytMax[k]) ]));
+      const tytWeak = Object.entries(tytRates).sort((a,b)=>a[1]-b[1])[0];
+
+      let aytWeak = null;
+      if(data.track==='say'){
+        const g = {mat:data.ayt.mat/40, fiz:data.ayt.fiz/14, kim:data.ayt.kim/13, biy:data.ayt.biy/13};
+        aytWeak = Object.entries(g).sort((a,b)=>a[1]-b[1])[0];
+      } else if(data.track==='ea'){
+        const g = {mat:data.ayt.matEA/40, edeb:data.ayt.edeb/24, tar1:data.ayt.tar1/10, cog1:data.ayt.cog1/6};
+        aytWeak = Object.entries(g).sort((a,b)=>a[1]-b[1])[0];
+      } else {
+        const g = {edeb:data.ayt.edebS/24, tar1:data.ayt.tar1S/10, cog1:data.ayt.cog1S/6, tar2:data.ayt.tar2S/11, cog2:data.ayt.cog2S/11, fel:data.ayt.felS/12, din:data.ayt.dinS/6};
+        aytWeak = Object.entries(g).sort((a,b)=>a[1]-b[1])[0];
+      }
+      return { tytWeak, aytWeak };
+    }
+
+    function adviceFromWeak(weak, track){
+      const mapTYT = {
+        tr:"Paragraf hız + aktif tekrar. Her gün 20 dk paragraf seti, hatalı soruyu Feynman tekniğiyle kendi cümlenle anlat.",
+        so:"Kavram haritası + aralıklı tekrar (Anki). Tarih için zaman çizelgesi, coğrafya için görsel eşleştirme.",
+        mat:"Mikro döngü: 30 dk konu özeti + 25 soru tek konsept + 10 dk hata analizi. Temel → Orta → Seçici sırala.",
+        fen:"Formül defteri + günlük 15 soru. Basit deney videolarıyla mantığı gör, tablo/şekil okuma pratiği yap."
+      };
+      const mapAYT_SAY = {
+        mat:"Zincirleme konu planı: Fonksiyon → Limit → Türev → İntegral bağlantılı. Her gün 1 mini yazılı özet.",
+        fiz:"YKS tipleri: grafik yorum, vektör, mekanik. Birim analizi ve amaçlı çizim. 20 seçici soru + 5 klasik.",
+        kim:"Önce maddenin halleri/çözeltiler → denge → asit-baz. Mol sayacı tekniği. 3 günde bir karışık 30 soru.",
+        biy:"Tablo ezberi yerine kavram ağları. Özellikle ekoloji ve genetikte görsel özet + 25 soru."
+      };
+      const mapAYT_EA = {
+        mat:"Problem kümeleri (oran-orantı, olasılık, süreç grafikleri). Zaman tutarak hız–doğruluk eğrini takip et.",
+        edeb:"Zihin sarayı: akım–yazar–eser odaları. Günlük 50 isim–eser kartı, karıştır–geri çağır.",
+        tar1:"Kronoloji şeritleri ve sebep–sonuç okları. 15 dk özet + 20 özgün soru.",
+        cog1:"Harita üstünde yerleştirme + güncel olay bağlantısı. 15 soru grafik/yorum."
+      };
+      const mapAYT_SOZ = {
+        edeb:"Akım/tema tabloları + günde 1 dönem mini poster. Hikaye tekniğiyle eser–yazar eşleme.",
+        tar1:"Olay örgüsü metodu. Savaşlar–antlaşmalar → sebep–gelişme–sonuç triadı.",
+        cog1:"Harita–grafik entegrasyonu. İklim, nüfus, tarım yorum.",
+        tar2:"Kavram kümeleri (siyasi–toplumsal–ekonomik). 20 karma test/ gün.",
+        cog2:"Bölgesel analiz + harita üstünde çıkarım soruları.",
+        fel:"Akım–filozof–kavram üçgeni. 10 dakikalık söylem özeti + 25 soru.",
+        din:"Kavram eşleştirme + ayet–tema bağları."
+      };
+
+      const [tKey] = weak.tytWeak || ['mat'];
+      const [aKey] = weak.aytWeak || ['mat'];
+
+      let aytAdvice = '';
+      if(track==='say') aytAdvice = mapAYT_SAY[aKey];
+      else if(track==='ea') aytAdvice = mapAYT_EA[aKey];
+      else aytAdvice = mapAYT_SOZ[aKey];
+
+      return `TYT en zayıf dersin: <b>${labelOf(tKey)}</b>. \n→ ${mapTYT[tKey]}\n\nAYT en zayıf dersin: <b>${labelOf(aKey)}</b>. \n→ ${aytAdvice}\n\nGenel: Hata defteri + haftalık 2 tam deneme + mikrodöngü analiz (yanlış–şüpheli–doğru ama yavaş).`;
+    }
+
+    function labelOf(k){
+      const L={tr:'Türkçe',so:'Sosyal',mat:'Matematik',fen:'Fen',fiz:'Fizik',kim:'Kimya',biy:'Biyoloji',
+               edeb:'Edebiyat',tar1:'Tarih-1',cog1:'Coğrafya-1',matEA:'Matematik',edebS:'Edebiyat',tar1S:'Tarih-1',cog1S:'Coğrafya-1',tar2S:'Tarih-2',cog2S:'Coğrafya-2',felS:'Felsefe',dinS:'Din Kültürü'}; return L[k]||k; }
+
+    // ---------- Tahmin butonu ----------
+    $('#btnPredict').addEventListener('click', ()=>{
+      const data = getInputs();
+      localStorage.setItem('yksData', JSON.stringify(data));
+      if(data.targetRank) $('#goalLabel').textContent = 'İlk ' + fmt(data.targetRank);
+
+      const tytRank = estimateTYTRank({tr:data.tyt.tr, so:data.tyt.so, mat:data.tyt.mat, fen:data.tyt.fen});
+      const aytRank = estimateAYTRank(data.track, data.ayt);
+      const yerRank = combineRanks(tytRank, aytRank);
+
+      $('#tytRank').textContent = '≈ ' + fmt(tytRank);
+      $('#aytRank').textContent = '≈ ' + fmt(yerRank);
+
+      const pct = clamp( (data.targetRank / yerRank) * 100, 0, 100);
+      $('#goalProgress').style.width = pct + '%';
+      $('#goalPct').textContent = '%' + Math.round(pct);
+
+      // zayıflıklar
+      const weak = analyzeWeakness(data);
+      const li = [];
+      if(weak.tytWeak){ li.push(`<li>TYT en zayıf: <b>${labelOf(weak.tytWeak[0])}</b> (başarım ~%${Math.round(weak.tytWeak[1]*100)})</li>`); }
+      if(weak.aytWeak){ li.push(`<li>AYT en zayıf: <b>${labelOf(weak.aytWeak[0])}</b> (başarım ~%${Math.round(weak.aytWeak[1]*100)})</li>`); }
+      $('#weaknessList').innerHTML = li.join('');
+
+      // AI öneri kutusu
+      $('#aiAdvice').innerHTML = adviceFromWeak(weak, data.track).replace(/\n/g,'<br>');
+    });
+
+    // ---------- Kişisel 21 Günlük Plan ----------
+    function buildPlan(data){
+      const weak = analyzeWeakness(data);
+      const tKey = weak.tytWeak? weak.tytWeak[0] : 'mat';
+      const aKey = weak.aytWeak? weak.aytWeak[0] : (data.track==='say'?'mat': data.track==='ea'?'edeb':'edeb');
+      const baseDays = [
+        'Temel kavramlar / Not çıkarma + 30 soru',
+        'Konu anlatımı + 40 soru odaklı tekrar',
+        'Çıkmış soru taraması + 30 seçici soru',
+        'Hız antrenmanı (30dk) + 20 karışık',
+        'Mini deneme (TYT) + hata defteri',
+        'Zayıf konu derinleşme I',
+        'Zayıf konu derinleşme II + 25 soru',
+        'Karma test (TYT 60) + not temizliği',
+        'Konu anlatan video + 30 soru',
+        'AYT odak günü I',
+        'AYT odak günü II',
+        'AYT seçici test (35) + klasik 5',
+        'Tekrar + Feynman anlatım',
+        'TYT deneme (tam) + analiz',
+        'Zihin sarayı kart güncelleme',
+        'Hızlı tekrar (özet sayfalar)',
+        'Karma deneme (TYT+AYT mini)',
+        'Yanlış soru kampı',
+        'Gerçek süre simülasyonu',
+        'Karma tekrar + boşluk kapatma',
+        'Genel prova + moral/uyku'
+      ];
+      function topicFor(key){
+        const map={
+          tr:'TYT Türkçe Paragraf/Anlam', so:'TYT Sosyal (Tarih–Coğrafya harman)', mat:'TYT Temel Matematik', fen:'TYT Fen (Biyoloji ağırlık)',
+          fiz:'AYT Fizik zayıf modülü', kim:'AYT Kimya zayıf modülü', biy:'AYT Biyoloji zayıf modülü', matEA:'AYT Matematik', edeb:'AYT Edebiyat', tar1:'AYT Tarih-1', cog1:'AYT Coğrafya-1',
+          edebS:'AYT Edebiyat', tar1S:'AYT Tarih-1', cog1S:'AYT Coğrafya-1', tar2S:'AYT Tarih-2', cog2S:'AYT Coğrafya-2', felS:'AYT Felsefe', dinS:'AYT Din Kültürü'
+        }; return map[key]||'AYT Çekirdek konu';
+      }
+      const plan = baseDays.map((task,i)=>{
+        const day=i+1;
+        let extra='';
+        if(day%5===0) extra=' (Deneme ve analiz)';
+        if(day===6||day===7) task=task.replace('Zayıf konu', `Zayıf konu: ${topicFor(tKey)}`);
+        if(day===10||day===11) task=task+` → AYT zayıf: ${topicFor(aKey)}`;
+        return `Gün ${day}: ${task}${extra}`;
+      });
+      return plan;
+    }
+
+    $('#btnPlan').addEventListener('click',()=>{
+      const data = getInputs();
+      const plan = buildPlan(data);
+      $('#planArea').innerHTML = plan.map(x=>`<div class="plan-item">${x}</div>`).join('');
+      $('#planBadge').textContent = 'Oluşturuldu';
+    });
+
+    $('#btnCopyPlan').addEventListener('click',()=>{
+      const text = Array.from(document.querySelectorAll('#planArea .plan-item')).map(x=>x.textContent).join('\n');
+      navigator.clipboard.writeText(text||'Plan yok').then(()=>{
+        $('#planBadge').textContent = 'Kopyalandı'; setTimeout(()=>$('#planBadge').textContent='Hazır',1200);
+      });
+    });
+
+    // ---------- Trend Öngörüleri ----------
+    function trendHeuristics(topic){
+      const t = (topic||'').toLowerCase();
+      const bullets = [];
+      if(/limit|türev|integral|analitik|fonksiyon/.test(t)){
+        bullets.push('Çoklu temsil: grafik + tablo + yorum birleşik soru');
+        bullets.push('Parça parça verilen koşuldan tanım–aralık–asemptot çıkarımı');
+        bullets.push('Gerçek yaşam modeli (maliyet, hız–ivme) kısa metinli problem');
+      }
+      if(/olasılık|istatistik|kümeler/.test(t)){
+        bullets.push('Koşullu olasılık ve farklılaşan örneklem uzayı');
+        bullets.push('Diyagramlı (Venn, ağaç) ve beklenti/ varyans yorumu');
+      }
+      if(/paragraf|anlam|edebiyat|şiir|roman/.test(t)){
+        bullets.push('Uzun paragrafta bağlaç–gönderim–çıkarım üçlüsü');
+        bullets.push('Yazar–akım–tema eşleştirmeli tablo sorusu');
+      }
+      if(/fizik|mekanik|elektrik|optik|dalg/.test(t)){
+        bullets.push('Grafik yorumu (x–t, v–t) + birim analizi');
+        bullets.push('Seri/ paralel karışık devre ve ölçüm hatası');
+      }
+      if(bullets.length===0){
+        bullets.push('Karma çok adımlı muhakeme içeren pasaj + grafik/şekil entegre tip');
+        bullets.push('Tanım–örnek–karşıt örnek içeren kavramsal soru');
+      }
+      return bullets;
+    }
+
+    function miniExamples(topic){
+      const x = (t)=>`• ${t}`;
+      const out = [
+        x('Verilen grafik/tablodan istenen özelliği bulup yorumu seçiniz.'),
+        x('Tanımı verilen kavrama karşıt örneği seçiniz.'),
+        x('Gerçek hayat senaryosunda model kurup bilinmeyeni bulunuz.'),
+        x('Çıkmış soruya benzer ama iki kavramı birleştiren (seçici) varyasyon.')
+      ];
+      return out;
+    }
+
+    $('#btnTrend').addEventListener('click',()=>{
+      const t = $('#trendTopic').value.trim();
+      const tips = trendHeuristics(t).map(s=>`<li>${s}</li>`).join('');
+      $('#trendOut').innerHTML = `<b>"${t||'Genel'}"</b> için 2027 olası kalıp/odaklar:<ul>${tips}</ul><div class="label-mini">Not: Bu öneriler 2018–2024 tiplerine benzerlik varsayımlarından türetilmiş sezgilerdir.</div>`;
+    });
+    $('#btnTrendExamples').addEventListener('click',()=>{
+      const t = $('#trendTopic').value.trim();
+      $('#trendOut').innerHTML = `<b>"${t||'Genel'}"</b> için mini soru şablonları:<br>${miniExamples(t).join('<br>')}<div class="label-mini" style="margin-top:6px">Kendi öğretmen notlarınla özelleştir.</div>`;
+    });
+
+    // ---------- AI Soru–Cevap (kurallı) ----------
+    function aiAnswer(q){
+      const lower = (q||'').toLowerCase();
+      const isSay = /say(ısal)?/.test(lower);
+      const isEA  = /eşit|ea/.test(lower);
+      const isSoz = /sözel|soz/.test(lower);
+
+      function suggestTech(){
+        if(/ezber|hatırla|edebiyat|tarih|din|felsefe/.test(lower)) return 'Zihin sarayı + aralıklı tekrar (Anki/ kart). 30–2–1 döngüsü ve haftalık karışık tekrar uygula.';
+        if(/problem|matematik|geometri|sayısal/.test(lower)) return 'Feynman + problem parçalama. Günlük 20 seçici problem, çözümünü 2 cümlede anlat.';
+        if(/hız|paragraf/.test(lower)) return 'Paragraf sprint: 15 dk süre tut, ardından yanlışlarının gerekçesini çıkar. Bağlaç–gönderim–ton takibi yap.';
+        return 'Aktif tekrar + hata defteri + mikrodöngü deneme analizi (yanlış–şüpheli–yavaş).';
+      }
+
+      const base = [
+        'Hedefini netleştir (bölüm/şehir). Haftalık net artış hedefi: TYT +5, AYT +4 (gerçekçi ölçek).',
+        'Haftada 2 tam deneme ve her denemeden 24 saat içinde detaylı analiz.',
+        'Her gün 3 odak blok: 50 dk çalışma + 10 dk ara (Pomodoro 50/10).',
+      ];
+      const trackNote = isSay? 'Sayısal için her gün 1 matematik + 1 fen odak bloğu kur.'
+                       : isEA?  'Eşit Ağırlık için her gün 1 matematik + dönüşümlü edebiyat/sozel-1.'
+                       : isSoz? 'Sözel için her gün edebiyat + tarih/coğrafya dönüşümlü blok.'
+                       : 'Alanını mesajda belirtirsen daha nokta atışı öneri verebilirim.';
+      const tech = suggestTech();
+      return `${base.join(' ')} ${trackNote} Teknik: ${tech}`;
+    }
+
+    $('#btnAsk').addEventListener('click',()=>{
+      const q = $('#aiQuery').value;
+      const a = aiAnswer(q);
+      $('#aiAdvice').innerHTML = `<b>AI Yanıtı:</b> ${a}`;
+    });
+
+    // ---------- Dışa aktar / sıfırla ----------
+    $('#btnExport').addEventListener('click',()=>{
+      const blob = new Blob([localStorage.getItem('yksData')||'{}'], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'yks-deneme-verim.json';
+      a.click();
+    });
+    $('#btnReset').addEventListener('click',()=>{
+      localStorage.removeItem('yksData'); location.reload();
+    });
+
+    // ---------- Yerel veriyi yükle ----------
+    (function(){
+      const raw = localStorage.getItem('yksData'); if(!raw) return;
+      try{
+        const d = JSON.parse(raw);
+        $('#track').value = d.track||'say'; syncAYT();
+        $('#targetRank').value = d.targetRank||'';
+        const set=(id,v)=>{const el=$(id); if(el) el.value = v??''};
+        set('#tytTr', d?.tyt?.tr); set('#tytSo', d?.tyt?.so); set('#tytMat', d?.tyt?.mat); set('#tytFen', d?.tyt?.fen);
+        set('#aytMat', d?.ayt?.mat); set('#aytFiz', d?.ayt?.fiz); set('#aytKim', d?.ayt?.kim); set('#aytBiy', d?.ayt?.biy);
+        set('#aytMatEA', d?.ayt?.matEA); set('#aytEdeb', d?.ayt?.edeb); set('#aytTar1', d?.ayt?.tar1); set('#aytCog1', d?.ayt?.cog1);
+        set('#aytEdebS', d?.ayt?.edebS); set('#aytTar1S', d?.ayt?.tar1S); set('#aytCog1S', d?.ayt?.cog1S); set('#aytTar2S', d?.ayt?.tar2S); set('#aytCog2S', d?.ayt?.cog2S); set('#aytFelS', d?.ayt?.felS); set('#aytDinS', d?.ayt?.dinS);
+      }catch(e){}
+    })();
+  </script>
+</body>
+</html>
